@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>CresceCapital — Calculadora de Juros Compostos</title>
+
+  <meta name="description" content="Simulador financeiro moderno para calcular juros compostos com aporte mensal." />
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --muted:#a6b0bd;
+      --glass: rgba(255,255,255,0.04);
+      --radius:16px;
+      --max:980px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+
+    *{ box-sizing:border-box }
+
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#071029 0%, #071829 100%);
+      color:#e6eef6;
+      display:flex;
+      justify-content:center;
+      padding:32px 14px;
+    }
+
+    .wrap{ width:100%; max-width:var(--max); }
+
+    header{ margin-bottom:22px; }
+
+    .site-name{
+      font-family:'Montserrat', sans-serif;
+      font-size:32px;
+      font-weight:800;
+      color:var(--accent);
+      letter-spacing:.6px;
+    }
+
+    .site-subtitle{
+      margin-top:4px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 380px;
+      gap:20px;
+    }
+
+    @media (max-width:900px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background:var(--card);
+      padding:20px;
+      border-radius:var(--radius);
+    }
+
+    .form-row{
+      display:flex;
+      gap:12px;
+      margin-bottom:14px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    label{
+      min-width:120px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    input{
+      flex:1;
+      padding:11px 12px;
+      border-radius:12px;
+      border:none;
+      background:var(--glass);
+      color:inherit;
+      font-size:14px;
+    }
+
+    .segmented{
+      position:relative;
+      display:flex;
+      width:180px;
+      background:var(--glass);
+      border-radius:999px;
+      padding:4px;
+    }
+
+    .segmented span{
+      position:absolute;
+      top:4px;
+      left:4px;
+      width:calc(50% - 4px);
+      height:calc(100% - 8px);
+      background:linear-gradient(135deg,var(--accent),#7c3aed);
+      border-radius:999px;
+      transition:transform .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    .segmented button{
+      flex:1;
+      border:none;
+      background:none;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+      padding:8px 0;
+      cursor:pointer;
+      z-index:1;
+      transition:color .3s;
+    }
+
+    .segmented button.active{
+      color:#041021;
+    }
+
+    .segmented.right span{
+      transform:translateX(100%);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      margin-top:16px;
+      flex-wrap:wrap;
+    }
+
+    .btn-main{
+      background:var(--accent);
+      color:#041021;
+      border:none;
+      padding:12px 18px;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .btn-secondary{
+      background:transparent;
+      color:var(--accent);
+      border:1px solid rgba(6,182,212,0.2);
+      padding:12px 18px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+
+    .result{
+      margin-top:16px;
+      padding:14px;
+      border-radius:12px;
+      background:linear-gradient(
+        180deg,
+        rgba(6,182,212,0.08),
+        rgba(124,58,237,0.04)
+      );
+      display:none;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:14px;
+      font-size:13px;
+    }
+
+    th, td{
+      padding:8px 6px;
+      border-bottom:1px dashed rgba(255,255,255,0.06);
+      text-align:right;
+    }
+
+    th{ text-align:left; color:var(--muted); }
+
+    .ad-placeholder{
+      margin-top:16px;
+      padding:14px;
+      border-radius:12px;
+      background:rgba(255,255,255,0.02);
+      text-align:center;
+      color:var(--muted);
+    }
+
+    .small{ font-size:12px; color:var(--muted); }
+
+    footer{
+      margin-top:18px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+<main class="wrap">
+
+  <header>
+    <div class="site-name">CresceCapital</div>
+    <div class="site-subtitle">
+      Simulador de juros compostos com aporte mensal
+    </div>
+  </header>
+
+  <section class="grid">
+
+    <section class="card">
+      <h2>Parâmetros</h2>
+
+      <div class="form-row">
+        <label>Capital inicial (R$)</label>
+        <input id="principal" type="number" value="1000">
+      </div>
+
+      <div class="form-row">
+        <label>Taxa</label>
+        <input id="rate" type="number" value="1">
+        <div class="segmented" id="rateSwitch">
+          <span></span>
+          <button class="active" id="rateMonthly">Mensal</button>
+          <button id="rateAnnual">Anual</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Período</label>
+        <input id="periods" type="number" value="12">
+        <div class="segmented" id="periodSwitch">
+          <span></span>
+          <button class="active" id="periodMonths">Meses</button>
+          <button id="periodYears">Anos</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Aporte mensal (R$)</label>
+        <input id="contrib" type="number" value="0">
+      </div>
+
+      <div class="controls">
+        <button class="btn-main" id="calcBtn">Calcular</button>
+        <button class="btn-secondary" onclick="location.reload()">Limpar</button>
+      </div>
+
+      <div class="result" id="summary">
+        <div class="small">Valor final estimado</div>
+        <div id="finalValue" style="font-size:18px;font-weight:700"></div>
+      </div>
+
+      <div id="tableWrap" style="display:none">
+        <table>
+          <thead>
+            <tr>
+              <th>Período</th>
+              <th>Capital inicial</th>
+              <th>Aporte</th>
+              <th>Juros</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="ad-placeholder">XXXXXXXXXX</div>
+
+      <section style="margin-top:24px">
+        <h3>Política de Privacidade</h3>
+        <p class="small">
+          A sua privacidade é importante para nós. A CresceCapital não coleta, armazena
+          ou compartilha dados pessoais dos usuários. Todas as simulações e cálculos
+          são realizados diretamente no seu navegador, sem envio de informações
+          para servidores externos.
+        </p>
+        <p class="small">
+          Podemos exibir anúncios de parceiros terceiros. Esses serviços podem
+          utilizar cookies ou tecnologias semelhantes, de acordo com suas próprias
+          políticas de privacidade, apenas para fins de exibição de anúncios.
+        </p>
+        <p class="small">
+          Ao utilizar esta ferramenta, você concorda com esta Política de
+          Privacidade. Seu conteúdo pode ser atualizado periodicamente para
+          refletir melhorias ou mudanças legais.
+        </p>
+      </section>
+    </section>
+
+    <aside class="card">
+      <h2>Sobre o CresceCapital</h2>
+      <p class="small">
+        O CresceCapital é um simulador financeiro desenvolvido com o objetivo de ajudar
+        pessoas a entenderem, de forma simples e prática, como funcionam os juros
+        compostos e o impacto dos aportes mensais ao longo do tempo.
+      </p>
+      <p class="small">
+        A ferramenta permite testar diferentes cenários de investimento,
+        ajustando valores, taxas e períodos, oferecendo uma visão clara do
+        crescimento do capital em simulações financeiras.
+      </p>
+      <p class="small">
+        Os resultados apresentados são apenas estimativas educacionais e não
+        constituem aconselhamento financeiro ou recomendação de investimento.
+      </p>
+      <footer>© CresceCapital — Ferramenta educacional</footer>
+    </aside>
+
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+  let rateUnit = 'monthly';
+  let periodUnit = 'months';
+
+  rateMonthly.onclick = () => {
+    rateUnit = 'monthly';
+    rateSwitch.classList.remove('right');
+    rateMonthly.classList.add('active');
+    rateAnnual.classList.remove('active');
+  };
+
+  rateAnnual.onclick = () => {
+    rateUnit = 'annual';
+    rateSwitch.classList.add('right');
+    rateAnnual.classList.add('active');
+    rateMonthly.classList.remove('active');
+  };
+
+  periodMonths.onclick = () => {
+    periodUnit = 'months';
+    periodSwitch.classList.remove('right');
+    periodMonths.classList.add('active');
+    periodYears.classList.remove('active');
+  };
+
+  periodYears.onclick = () => {
+    periodUnit = 'years';
+    periodSwitch.classList.add('right');
+    periodYears.classList.add('active');
+    periodMonths.classList.remove('active');
+  };
+
+  calcBtn.onclick = () => {
+    let P = +principal.value;
+    let r = +rate.value / 100;
+    let n = +periods.value;
+    let C = +contrib.value;
+
+    if(rateUnit === 'annual' && periodUnit === 'months') r /= 12;
+    if(rateUnit === 'monthly' && periodUnit === 'years') r *= 12;
+    if(periodUnit === 'years') n *= 12;
+
+    let saldo = P;
+    tableBody.innerHTML = '';
+
+    for(let i=1;i<=n;i++){
+      const inicio = saldo;
+      saldo += C;
+      const juros = saldo * r;
+      saldo += juros;
+
+      tableBody.innerHTML += `
+        <tr>
+          <td style="text-align:left">${i}</td>
+          <td>${fmt(inicio)}</td>
+          <td>${fmt(C)}</td>
+          <td>${fmt(juros)}</td>
+          <td>${fmt(saldo)}</td>
+        </tr>`;
+    }
+
+    finalValue.textContent = fmt(saldo);
+    summary.style.display='block';
+    tableWrap.style.display='block';
+  };
+</script>
+
+</body>
+</html>
